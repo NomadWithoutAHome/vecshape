@@ -43,7 +43,7 @@ class BackgroundRemover:
         batch = self.transform(rgb).unsqueeze(0).to(device)
         self.model.to(device)
         try:
-            with torch.autocast("cuda", dtype=torch.float16):
+            with torch.autocast(device.type, dtype=torch.float16):
                 alpha = self.model(batch)[-1].sigmoid()[0, 0].cpu()
         finally:
             self.model.cpu()
