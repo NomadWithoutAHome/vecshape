@@ -16,7 +16,6 @@ setup(
     install_requires=[
         "torch>=2.5",
         "torchvision>=0.20",
-        "flash-attn>=2.7,<3",
         "transformers>=4.56",
         "huggingface-hub>=0.34",
         "safetensors>=0.4",
@@ -31,4 +30,7 @@ setup(
         "einops>=0.8",
         "tqdm",
     ],
+    extras_require={
+        "nvidia": ["flash-attn>=2.7,<3"],
+    },
 )
