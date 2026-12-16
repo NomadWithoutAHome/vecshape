@@ -75,7 +75,7 @@ def attend_region(queries, keys, values, stride, divisor):
     selected = ranks.transpose(1, 2).unsqueeze(-1).expand(-1, -1, -1, keys.size(-1))
     keys = keys.gather(1, selected).to(values.dtype)
     values = values.gather(1, selected)
-    return flash_attn_func(queries.to(values.dtype), keys, values)
+    return attention(queries.to(values.dtype), keys, values)
 
 
 class GeoDecoder(nn.Module):
