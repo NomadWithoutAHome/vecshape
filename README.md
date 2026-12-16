@@ -4,14 +4,51 @@ VecShape generates a 3D mesh from a single image.
 
 ## Install
 
-Install from the VecShape source directory using Python 3.12 and CUDA 13.0.
+Create and activate a virtual environment with Python 3.12. Install the PyTorch build that matches your GPU before installing VecShape.
+
+### AMD Radeon on Windows 11 (ROCm)
+
+For an AMD Radeon RX 7800 XT (RDNA 3, `gfx1101`), install the ROCm-enabled PyTorch wheels published by AMD. The current AMD ROCm 10.2 instructions list PyTorch 2.15.0 and Windows support for `gfx1101`.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+
+python -m pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ `
+  "torch[device-gfx1101]==2.15.0+rocm10.2.0" `
+  "torchvision[device-gfx1101]==0.29.2+rocm10.2.0"
+
+python -m pip install -e .
+```
+
+Verify that PyTorch sees the AMD GPU:
+
+```powershell
+python -c "import torch; print('PyTorch:', torch.__version__); print('HIP:', torch.version.hip); print('GPU available:', torch.cuda.is_available()); print('Device:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'not found')"
+```
+
+VecShape uses PyTorch scaled dot-product attention (SDPA) on ROCm. It does not require FlashAttention, Triton, or SageAttention for the AMD fallback. The ROCm build still exposes the familiar `torch.cuda` device API; use `cuda` as the PyTorch device string.
+
+### NVIDIA
+
+Install a CUDA-enabled PyTorch build appropriate for your system, then install VecShape. FlashAttention is an optional extra rather than a mandatory dependency:
 
 ```bash
-pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
-pip install packaging ninja wheel psutil
-pip install --no-build-isolation 'flash-attn>=2.7,<3'
-pip install -e .
+pip install -e ".[nvidia]"
 ```
+
+The original FlashAttention path remains available when FlashAttention is installed and the runtime is NVIDIA CUDA.
+
+### Attention backend selection
+
+The default `auto` mode selects FlashAttention on NVIDIA when available and SDPA otherwise. To force the portable SDPA implementation:
+
+```powershell
+$env:VECSHAPE_ATTENTION = "sdpa"
+```
+
+Supported values are `auto`, `sdpa`, and `flash`. The FlashAttention backend is intentionally rejected on ROCm. SageAttention is not wired in yet: its AMD support is experimental and the published guidance does not establish reliable support for the RX 7800 XT's `gfx1101` target.
 
 ## Inference
 
