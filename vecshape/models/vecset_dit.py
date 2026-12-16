@@ -3,7 +3,7 @@
 import math
 
 import torch
-from flash_attn import flash_attn_func
+from .attention import attention
 from torch import nn
 
 
@@ -85,7 +85,7 @@ class Attention(nn.Module):
             key, value = self.unpack(self.key(c), self.value(c))
         query = self.query_norm(query).to(value.dtype)
         key = self.key_norm(key).to(value.dtype)
-        return self.output(flash_attn_func(query, key, value).flatten(2))
+        return self.output(attention(query, key, value).flatten(2))
 
 
 class VecSetDiTBlock(nn.Module):
