@@ -19,7 +19,7 @@ from .utils.mesh import Mesh, SurfaceGrid
 def _active(module, device):
     try:
         module.to(device)
-        with torch.autocast("cuda", torch.float16, cache_enabled=False):
+        with torch.autocast(device.type, torch.float16, cache_enabled=False):
             yield
     finally:
         module.cpu()
@@ -81,7 +81,7 @@ class VecShapePipeline:
         """Select the GPU used by each inference phase."""
         self.device = torch.device(device)
         if self.device.type != "cuda" or not torch.cuda.is_available():
-            raise ValueError("Stage 1 inference requires a CUDA GPU with FlashAttention 2 support")
+            raise ValueError("Stage 1 inference requires a supported CUDA or ROCm PyTorch GPU")
         if self.device.index is None:
             self.device = torch.device("cuda", torch.cuda.current_device())
         return self
